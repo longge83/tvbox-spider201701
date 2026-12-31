@@ -1,20 +1,18 @@
-# Cloudflare Workers 部署配置 —— D1 版（Worker 名保持 tvbox-spider）
-# 一键脚本 deploy-cloudflare.sh 会自动把 database_id 填入下方占位符
+# Cloudflare Workers 部署配置 —— KV 版（Worker 名保持 tvbox-spider）
 name = "tvbox-spider"
 main = "src/index.js"
 compatibility_date = "2024-11-01"
+workers_dev = true
 
-# D1 存储（SQLite，强一致；store.js 检测到 env.DB 时优先使用 D1）
-[[d1_databases]]
-binding = "DB"
-database_name = "tvbox-spider"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+# KV 存储（个人自用，免费额度充足；store.js 检测到 env.KV 时使用 KV）
+[[kv_namespaces]]
+binding = "KV"
+id = "1d2dd447cf8f433280200a8ab6fe8d0d"
 
 [vars]
-# 管理密码请用 `wrangler secret put ADMIN_PASSWORD` 加密保存，不要写进本文件；
-# 未设置时首次访问会随机生成并打印到 wrangler tail 日志。
+# 管理密码请用 `wrangler secret put ADMIN_PASSWORD` 加密保存，不要写进本文件。
 # 公网访问域名（可选，如 https://tv.example.com；也可在管理台「系统设置」里修改）
-PUBLIC_BASE_URL = ""
+PUBLIC_BASE_URL = "https://tv.dycxy.top"
 
 # 直播源线路检测参数
 LIVE_CHECK_TIMEOUT = "8"
@@ -25,3 +23,8 @@ LIVE_AUTO_REMOVE = "1"
 # 定时巡检：UTC 19:00 = 北京时间次日 03:00
 [triggers]
 crons = ["0 19 * * *"]
+
+# 自定义域名（绕过部分网络对 workers.dev 的干扰）
+[[routes]]
+pattern = "tv.dycxy.top/*"
+zone_name = "dycxy.top"
